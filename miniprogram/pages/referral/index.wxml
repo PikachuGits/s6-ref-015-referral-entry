@@ -1,0 +1,213 @@
+<view class="page-body">
+
+  <!-- 加载 / 错误 -->
+  <view class="state-box" wx:if="{{loading}}">
+    <t-loading theme="circular" size="48rpx" text="加载中" />
+  </view>
+  <view class="state-box" wx:elif="{{error}}">
+    <t-empty description="{{error}}" />
+    <t-button theme="primary" variant="outline" size="small" bind:tap="onRetry">重新加载</t-button>
+  </view>
+
+  <!-- 员工账号：不能开通 -->
+  <block wx:elif="{{viewState === 'staff'}}">
+    <view class="hero">
+      <text class="hero-title">转介绍</text>
+      <text class="hero-sub">成为转介绍人</text>
+    </view>
+    <view class="card staff-card">
+      <t-tag theme="warning" variant="light" size="medium">员工账号</t-tag>
+      <text class="staff-text">员工账号不能开通转介绍</text>
+      <text class="card-sub">如需参与客户推荐，请使用会员联系人账号登录后再进入本页。</text>
+    </view>
+    <view class="card">
+      <t-cell title="查看转介绍奖励规则" description="无需登录即可查看当前生效版本" arrow url="/pages/referral/rules" />
+    </view>
+  </block>
+
+  <!-- 未登记：说明 + 登记表单 -->
+  <block wx:elif="{{viewState === 'unregistered'}}">
+    <view class="hero">
+      <text class="hero-title">转介绍</text>
+      <text class="hero-sub">成为转介绍人</text>
+    </view>
+
+    <view class="card">
+      <text class="card-title">成为转介绍人</text>
+      <text class="card-text">把有需求的客户报备给会员空间，客户成交后按规则获得奖励。</text>
+      <view class="bullet-list">
+        <text class="bullet">1. 先同意当前规则版本，再开通或提交登记</text>
+        <text class="bullet">2. 客户归属以首次报备为准，后报备不改变归属</text>
+        <text class="bullet">3. 外部个人核验通过前，奖励暂不结算</text>
+      </view>
+    </view>
+
+    <view class="card row-between">
+      <view class="row-left">
+        <text class="card-title">当前生效规则</text>
+        <text class="card-sub">{{currentRuleVersion}} · 生效中</text>
+      </view>
+      <t-button size="small" variant="text" theme="primary" bind:tap="onOpenRules">查看规则</t-button>
+    </view>
+
+    <!-- 外部个人：登记表单 -->
+    <view class="card" wx:if="{{accountType === 'external'}}">
+      <text class="card-title">填写登记信息</text>
+      <t-input
+        label="姓名"
+        placeholder="请输入姓名"
+        value="{{form.name}}"
+        data-field="name"
+        bind:change="onFieldInput"
+      />
+      <text class="field-error" wx:if="{{formErrors.name}}">{{formErrors.name}}</text>
+
+      <t-input
+        label="手机号"
+        type="number"
+        maxlength="11"
+        placeholder="请输入手机号"
+        value="{{form.phone}}"
+        data-field="phone"
+        bind:change="onFieldInput"
+      />
+      <text class="field-error" wx:if="{{formErrors.phone}}">{{formErrors.phone}}</text>
+
+      <view class="code-row">
+        <view class="code-field">
+          <t-input
+            label="验证码"
+            type="number"
+            maxlength="6"
+            placeholder="6 位验证码"
+            value="{{form.sms_code}}"
+            data-field="sms_code"
+            bind:change="onFieldInput"
+          />
+        </view>
+        <t-button size="small" variant="outline" theme="primary" bind:tap="onSendCode">获取验证码</t-button>
+      </view>
+      <text class="field-error" wx:if="{{formErrors.sms_code}}">{{formErrors.sms_code}}</text>
+
+      <t-input
+        label="证件号"
+        type="password"
+        maxlength="18"
+        placeholder="输入时以密文显示"
+        value="{{form.id_no}}"
+        data-field="id_no"
+        bind:change="onFieldInput"
+      />
+      <text class="field-error" wx:if="{{formErrors.id_no}}">{{formErrors.id_no}}</text>
+      <text class="card-sub">证件号输入时显示为密文，提交后只展示脱敏值。</text>
+    </view>
+
+    <!-- 同意当前规则版本：未勾选时按钮不可点 -->
+    <view class="card agree-card">
+      <t-checkbox
+        checked="{{agreed}}"
+        label="我已阅读并同意当前规则版本 {{currentRuleVersion}}"
+        bind:change="onAgreeChange"
+      />
+      <view class="agree-link" bind:tap="onOpenRules">查看《转介绍奖励规则》全文</view>
+      <text class="gate-hint" wx:if="{{activateDisabled}}">请先勾选同意当前规则版本</text>
+    </view>
+
+    <t-button
+      id="activate-btn"
+      class="primary-action"
+      theme="primary"
+      block
+      disabled="{{activateDisabled}}"
+      loading="{{submitting}}"
+      bind:tap="onSubmit"
+    >{{accountType === 'external' ? '提交登记' : '一键开通'}}</t-button>
+
+    <!-- 提交后只显示脱敏值 -->
+    <view class="card masked-card" wx:if="{{submittedMasked}}">
+      <text class="card-title">登记已提交</text>
+      <view class="kv">
+        <text class="kv-k">证件号</text>
+        <text class="kv-v">{{submittedMasked.masked_id_no}}</text>
+      </view>
+      <view class="kv">
+        <text class="kv-k">手机号</text>
+        <text class="kv-v">{{submittedMasked.masked_phone}}</text>
+      </view>
+      <text class="card-sub">以上为脱敏值，明文不会留在页面上。</text>
+    </view>
+  </block>
+
+  <!-- 已登记 -->
+  <block wx:else>
+    <view class="hero">
+      <text class="hero-title">转介绍</text>
+      <text class="hero-sub">已开通转介绍</text>
+    </view>
+
+    <view class="card">
+      <view class="row-between">
+        <view class="row-left">
+          <text class="card-title">已登记</text>
+          <text class="card-sub">{{displayName}}</text>
+        </view>
+        <t-tag theme="{{verifyStatusLabel === '未核验' ? 'warning' : 'success'}}" variant="light" size="medium">{{verifyStatusLabel}}</t-tag>
+      </view>
+      <view class="kv">
+        <text class="kv-k">已同意规则版本</text>
+        <text class="kv-v">{{agreedRuleVersion}}</text>
+      </view>
+      <view class="kv" wx:if="{{agreedAtText}}">
+        <text class="kv-k">同意时间</text>
+        <text class="kv-v">{{agreedAtText}}</text>
+      </view>
+      <view class="kv" wx:if="{{maskedPhone}}">
+        <text class="kv-k">手机号</text>
+        <text class="kv-v">{{maskedPhone}}</text>
+      </view>
+      <view class="kv" wx:if="{{maskedIdNo}}">
+        <text class="kv-k">证件号</text>
+        <text class="kv-v">{{maskedIdNo}}</text>
+      </view>
+    </view>
+
+    <t-notice-bar
+      wx:if="{{verifyHint}}"
+      theme="warning"
+      content="{{verifyHint}}"
+      prefix-icon="{{false}}"
+    />
+
+    <view class="card entry-card">
+      <t-cell-group>
+        <t-cell
+          wx:for="{{entries}}"
+          wx:key="key"
+          title="{{item.title}}"
+          description="{{item.desc}}"
+          arrow
+          data-key="{{item.key}}"
+          bind:click="onEntryTap"
+        />
+      </t-cell-group>
+    </view>
+
+    <view class="reagree-bar" wx:if="{{pendingRuleVersion && !reAgreeVisible}}">
+      <text class="reagree-text">规则已更新至 {{pendingRuleVersion}}</text>
+      <text class="link" bind:tap="onReAgreeOpen">去同意</text>
+    </view>
+  </block>
+
+  <text class="foot-note">本页数据来自 mock，用于页面联调与验收演示。</text>
+</view>
+
+<!-- 有新规则版本需要重新同意时弹出 -->
+<t-dialog
+  visible="{{reAgreeVisible}}"
+  title="规则版本更新"
+  content="{{reAgreeContent}}"
+  confirm-btn="同意并继续"
+  cancel-btn="稍后"
+  bind:confirm="onReAgreeConfirm"
+  bind:cancel="onReAgreeCancel"
+/>

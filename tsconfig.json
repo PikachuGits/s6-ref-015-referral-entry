@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2019",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "lib": ["ES2019"],
+    "strict": true,
+    "noImplicitAny": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["wechat-miniprogram", "node"]
+  },
+  "include": ["miniprogram/**/*.ts", "tests/**/*.ts", "e2e/**/*.ts"],
+  "exclude": ["miniprogram/miniprogram_npm/**"]
+}

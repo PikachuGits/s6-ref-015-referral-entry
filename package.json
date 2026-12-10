@@ -1,0 +1,23 @@
+{
+  "name": "s6-ref-015-referral-entry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小程序转介绍入口：登记页与奖励规则公开页（微信原生 + TypeScript + TDesign，mock 接口）",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "e2e": "tsx e2e/capture.ts",
+    "sync:tdesign": "node scripts/sync-tdesign.js"
+  },
+  "dependencies": {
+    "tdesign-miniprogram": "1.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/wechat-miniprogram": "3.4.10",
+    "miniprogram-automator": "0.12.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

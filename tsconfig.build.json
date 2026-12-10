@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "miniprogram",
+    "outDir": "miniprogram",
+    "noEmit": false,
+    "declaration": false,
+    "sourceMap": false,
+    "removeComments": false,
+    "types": ["wechat-miniprogram"]
+  },
+  "include": ["miniprogram/**/*.ts"],
+  "exclude": ["miniprogram/miniprogram_npm/**"]
+}
