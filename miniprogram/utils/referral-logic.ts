@@ -138,6 +138,40 @@ export function validateExternalForm(form: {
   return { valid, errors };
 }
 
+export interface ExternalFormState {
+  name: string;
+  phone: string;
+  sms_code: string;
+  id_no: string;
+}
+
+/**
+ * 外部个人登记成功后写入页面的那部分数据。
+ * 只带脱敏值；表单和错误提示一并清空，用户填写的明文证件号、手机号、验证码不再留在页面数据里。
+ */
+export function externalRegisteredPatch(result: {
+  masked_id_no?: string | null;
+  masked_phone?: string | null;
+}): {
+  maskedPhone: string;
+  maskedIdNo: string;
+  submittedMasked: { masked_id_no: string; masked_phone: string };
+  form: ExternalFormState;
+  formErrors: ExternalFormErrors;
+  formValid: false;
+} {
+  const maskedIdNo = result.masked_id_no || '';
+  const maskedPhone = result.masked_phone || '';
+  return {
+    maskedPhone,
+    maskedIdNo,
+    submittedMasked: { masked_id_no: maskedIdNo, masked_phone: maskedPhone },
+    form: { name: '', phone: '', sms_code: '', id_no: '' },
+    formErrors: { name: '', phone: '', sms_code: '', id_no: '' },
+    formValid: false,
+  };
+}
+
 /** 奖励金额（分）= 合同金额（分）× 万分比 / 10000，四舍五入到整数分。 */
 export function calcRewardCents(contractAmountCents: number, rateBp: number): number {
   const amount = Math.trunc(contractAmountCents);

@@ -243,6 +243,17 @@ async function scrollTop(mp: MiniProgram): Promise<void> {
     !!data.submittedMasked && data.submittedMasked.masked_id_no === '000***********000X',
     '提交后证件号只显示脱敏值 000***********000X',
   );
+  const formAfterSubmit = (await mp.evaluate(() => {
+    const pages = getCurrentPages();
+    const page = pages[pages.length - 1] as unknown as {
+      data: { form: { name: string; phone: string; sms_code: string; id_no: string } };
+    };
+    return page.data.form;
+  })) as { name: string; phone: string; sms_code: string; id_no: string };
+  assert(
+    !formAfterSubmit.name && !formAfterSubmit.phone && !formAfterSubmit.sms_code && !formAfterSubmit.id_no,
+    '提交后表单必须清空：姓名、手机号、验证码、证件号的明文不得留在页面数据里',
+  );
   await scrollTop(mp);
   await shot(mp, '08-external-masked.png');
 

@@ -17,6 +17,7 @@ exports.isPhoneValid = isPhoneValid;
 exports.isSmsCodeValid = isSmsCodeValid;
 exports.isIdNoValid = isIdNoValid;
 exports.validateExternalForm = validateExternalForm;
+exports.externalRegisteredPatch = externalRegisteredPatch;
 exports.calcRewardCents = calcRewardCents;
 exports.formatCents = formatCents;
 exports.formatRate = formatRate;
@@ -119,6 +120,22 @@ function validateExternalForm(form) {
     }
     const valid = !errors.name && !errors.phone && !errors.sms_code && !errors.id_no;
     return { valid, errors };
+}
+/**
+ * 外部个人登记成功后写入页面的那部分数据。
+ * 只带脱敏值；表单和错误提示一并清空，用户填写的明文证件号、手机号、验证码不再留在页面数据里。
+ */
+function externalRegisteredPatch(result) {
+    const maskedIdNo = result.masked_id_no || '';
+    const maskedPhone = result.masked_phone || '';
+    return {
+        maskedPhone,
+        maskedIdNo,
+        submittedMasked: { masked_id_no: maskedIdNo, masked_phone: maskedPhone },
+        form: { name: '', phone: '', sms_code: '', id_no: '' },
+        formErrors: { name: '', phone: '', sms_code: '', id_no: '' },
+        formValid: false,
+    };
 }
 /** 奖励金额（分）= 合同金额（分）× 万分比 / 10000，四舍五入到整数分。 */
 function calcRewardCents(contractAmountCents, rateBp) {

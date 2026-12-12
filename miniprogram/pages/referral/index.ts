@@ -9,6 +9,7 @@ import { AccountType, ExternalRegisterInput, ReferralProfile } from '../../types
 import {
   ENTRY_ITEMS,
   activateDisabled,
+  externalRegisteredPatch,
   needReagree,
   resolveViewState,
   validateExternalForm,
@@ -241,12 +242,7 @@ Page<IndexData, IndexMethods>({
       agreedAtText: '2026-12-09',
       verifyStatusLabel: verifyStatusLabel('unverified'),
       verifyHint: verifyHintText('external', 'unverified'),
-      maskedPhone: result.data.masked_phone,
-      maskedIdNo: result.data.masked_id_no,
-      submittedMasked: {
-        masked_id_no: result.data.masked_id_no,
-        masked_phone: result.data.masked_phone,
-      },
+      ...externalRegisteredPatch(result.data),
     });
     wx.showToast({ title: '登记已提交', icon: 'success' });
   },

@@ -147,12 +147,7 @@ Page({
             agreedAtText: '2026-12-09',
             verifyStatusLabel: (0, referral_logic_1.verifyStatusLabel)('unverified'),
             verifyHint: (0, referral_logic_1.verifyHintText)('external', 'unverified'),
-            maskedPhone: result.data.masked_phone,
-            maskedIdNo: result.data.masked_id_no,
-            submittedMasked: {
-                masked_id_no: result.data.masked_id_no,
-                masked_phone: result.data.masked_phone,
-            },
+            ...(0, referral_logic_1.externalRegisteredPatch)(result.data),
         });
         wx.showToast({ title: '登记已提交', icon: 'success' });
     },
