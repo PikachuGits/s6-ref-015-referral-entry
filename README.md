@@ -74,12 +74,14 @@ WS_ENDPOINT=ws://127.0.0.1:9420 npm run e2e
 
 范围要求「证件号提交后只显示脱敏值」：外部个人登记成功后，页面通过 `externalRegisteredPatch` 写入脱敏值，并同时清空表单里的姓名、手机号、验证码和证件号，明文不再留在页面数据里。证据：`tests/test_form_reset_p2985.py`、`tests/referral-privacy.test.ts`，以及 `evidence/automation-log.txt` 中「提交后表单必须清空」一条断言。
 
+范围要求「外部个人未核验时提示『核验通过前奖励暂不结算』」：入口页用提示条显示这句话，并显式打开提示条的显示开关（该组件默认不显示）。证据：`evidence/03-external-unverified.png`；`tests/test_verify_notice_p2985.py` 在源码层守住显示开关，E2E 量取提示条在模拟器里的实际高度，确认它确实出现在屏幕上。
+
 ## 当前校验记录
 
 - `npm run build`：通过。
 - `npm run typecheck`：通过。
 - `npm test`：22 项 TypeScript 单测通过。
-- 在仓库目录内执行 `.venv/bin/python -m pytest -q`：19 项验收 pytest 全部通过。
+- 在仓库目录内执行 `.venv/bin/python -m pytest -q`：21 项验收 pytest 全部通过。
 - `WS_ENDPOINT=ws://127.0.0.1:9420 npm run e2e`：自动化断言通过并生成 8 张 PNG；日志末尾为 `ALL ASSERTIONS PASSED`。
 - 微信开发者工具模拟器截图尺寸为 320×693；尚未执行真机预览/真机验收。
 - 所有接口均为虚构 mock 数据；真实 S3-MINI / S2-IAM 对接和真机验收不在本次本地验证范围。

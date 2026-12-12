@@ -106,6 +106,24 @@ async function scrollTop(mp: MiniProgram): Promise<void> {
   await sleep(300);
 }
 
+/** 只看页面数据不够：这里量提示条在屏幕上的实际高度。
+ *  组件宿主节点量出来是 0×0，所以要量组件内部真正显示出来的那一层。 */
+async function noticeBarHeight(mp: MiniProgram): Promise<number> {
+  const page = await mp.currentPage();
+  if (!page) {
+    return 0;
+  }
+  const host = await page.$('.verify-notice');
+  if (!host) {
+    return 0;
+  }
+  const inner = await host.$('.t-notice-bar');
+  if (!inner) {
+    return 0;
+  }
+  return (await inner.size() as unknown as { height: number }).height;
+}
+
 (async () => {
   fs.mkdirSync(EVIDENCE, { recursive: true });
   const mp = await automator.connect({ wsEndpoint: WS });
@@ -155,6 +173,7 @@ async function scrollTop(mp: MiniProgram): Promise<void> {
     data.entries.map((item) => item.title).join('|') === '去报备|我的报备|我的奖励',
     '入口为「去报备」「我的报备」「我的奖励」',
   );
+  assert((await noticeBarHeight(mp)) === 0, '会员无需核验，页面上不显示未核验提示条');
   await scrollTop(mp);
   await shot(mp, '02-member-registered.png');
 
@@ -164,6 +183,7 @@ async function scrollTop(mp: MiniProgram): Promise<void> {
   assert(data.viewState === 'registered', '外部未核验仍属已登记分支');
   assert(data.accountType === 'external', '账号类型为外部个人');
   assert(data.verifyHint === '核验通过前奖励暂不结算', '显示「核验通过前奖励暂不结算」');
+  assert((await noticeBarHeight(mp)) > 0, '「核验通过前奖励暂不结算」提示条确实渲染在页面上');
   assert(data.maskedIdNo === '000***********000X', '证件号只展示脱敏值');
   await scrollTop(mp);
   await shot(mp, '03-external-unverified.png');

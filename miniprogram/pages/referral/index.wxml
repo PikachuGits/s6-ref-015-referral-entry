@@ -171,8 +171,11 @@
       </view>
     </view>
 
+    <!-- 提示条组件默认不显示，必须显式打开；class 供自动化脚本确认它真的渲染出来 -->
     <t-notice-bar
       wx:if="{{verifyHint}}"
+      class="verify-notice"
+      visible="{{true}}"
       theme="warning"
       content="{{verifyHint}}"
       prefix-icon="{{false}}"
