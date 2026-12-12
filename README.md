@@ -36,7 +36,7 @@ npm test
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-/Users/dongzhuo/Desktop/自建应用/ClawHunt/scripts/task-test.sh 2985 -q
+.venv/bin/python -m pytest -q
 ```
 
 `npm run build` 将小程序 TypeScript 编译为同目录 `.js` 文件，微信开发者工具读取这些 `.js`。`npm run sync:tdesign` 从本仓库自己的 `node_modules` 生成 `miniprogram/miniprogram_npm/tdesign-miniprogram`，该目录是运行小程序所需的本地组件构建产物。
@@ -77,7 +77,7 @@ WS_ENDPOINT=ws://127.0.0.1:9420 npm run e2e
 - `npm run build`：通过。
 - `npm run typecheck`：通过。
 - `npm test`：20 项 TypeScript 单测通过。
-- `/Users/dongzhuo/Desktop/自建应用/ClawHunt/scripts/task-test.sh 2985 -q`：16 项验收 pytest 全部通过。
+- 在仓库目录内执行 `.venv/bin/python -m pytest -q`：16 项验收 pytest 全部通过。
 - `WS_ENDPOINT=ws://127.0.0.1:9420 npm run e2e`：自动化断言通过并生成 8 张 PNG；日志末尾为 `ALL ASSERTIONS PASSED`。
 - 微信开发者工具模拟器截图尺寸为 320×693；尚未执行真机预览/真机验收。
 - 所有接口均为虚构 mock 数据；真实 S3-MINI / S2-IAM 对接和真机验收不在本次本地验证范围。
